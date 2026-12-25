@@ -443,7 +443,7 @@ where
         }
         if self.write_to_bucket(i2, f) {
             self.n_elements += 1;
-            return Ok(false);
+            return Ok(true);
         }
 
         // cannot write to obvious buckets => relocate
@@ -721,6 +721,15 @@ mod tests {
         assert_eq!(cf.len(), 1);
         assert!(cf.query(&13));
         assert!(!cf.query(&42));
+    }
+
+    #[test]
+    fn insert_into_second_bucket() {
+        let mut cf = CuckooFilter::with_params(ChaCha20Rng::from_seed([0; 32]), 2, 16, 8);
+        for i in 0..20 {
+            assert!(cf.insert(&i).unwrap());
+        }
+        assert_eq!(cf.len(), 20);
     }
 
     #[test]
